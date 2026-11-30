@@ -68,24 +68,24 @@ function readSandboxSection(file) {
   }
 }
 
-const contextText = (patterns) => `This adds to the Bash sandbox guidance in your instructions. This session's settings exclude these command patterns from the sandbox (sandbox.excludedCommands): ${patterns.join(", ")}.
+const contextText = (patterns) => `This supplements the Bash sandbox guidance in your instructions. This session's settings exclude these command patterns from the sandbox (sandbox.excludedCommands): ${patterns.join(", ")}.
 
-A Bash call runs outside the sandbox only when every command in it matches one of these patterns and the call has none of the following shapes. Any of them puts the whole call back in the sandbox, together with every process it spawns, git hooks included:
+A Bash call runs outside the sandbox only when every command in it matches one of these patterns and the call uses none of the following. Any of these forces the entire call back into the sandbox, along with every process it spawns (including git hooks):
  - a pipe, a redirection, or a heredoc (2>&1 is the exception)
  - a command substitution $(...), a subshell, or an if/for block
  - cd, pushd, or popd; a leading sudo, eval, or xargs; or a VAR=value prefix
  - git -C
 
-So run each excluded command as a call of its own, in its plain form. The working directory is already the project directory, and output can be trimmed after the result arrives. For a commit message body, repeat -m instead of passing a heredoc to -F -.
+Run each excluded command on its own, in its plain form. The working directory is already the project directory, and you can trim or filter the output after receiving it. For a commit message body, repeat -m instead of passing a heredoc to -F -.
 
-When a call fails, first work out whether it ran in the sandbox:
- - If it held only excluded commands in their plain form, it ran outside the sandbox and the error is real (credentials, network, hook output, repository state). Diagnose it as usual.
- - If it mixed an excluded command with anything else, it ran in the sandbox, where "Operation not permitted" and credential, host-key, proxy, TLS, or DNS errors are expected. Re-run the excluded command alone right away. That re-run is the intended way out of the sandbox, not a change to its settings, so it needs no approval from the user.
+When a call fails, first determine whether it ran in the sandbox:
+ - If it contained only excluded commands in their plain form, it ran outside the sandbox and the error is real (credentials, network, hook failure, or repository state). Diagnose it as usual.
+ - If it combined an excluded command with another command or any of the constructs above, it ran in the sandbox, where "Operation not permitted" and credential, host-key, proxy, TLS, or DNS errors are expected. Re-run the excluded command alone right away. That re-run simply uses the configured exclusion rather than changing sandbox settings, so it needs no user approval.
  - If the failing command matches none of the patterns, splitting the call will not help. Tell the user which restriction it hit and give them \`! <command>\` to run.
  - If the excluded command also fails when run alone, quote the error and give the user \`! <command>\`.`;
 
 const rexText = `
 
-This sandbox can reach the Rex server socket. Processes that \`rex run\`, \`rex split\`, \`rex window new\`, or \`rex send\` start or type into are started by the Rex server, so they run outside the sandbox. Use Rex only for commands that a Bash call is also allowed to run. Never retry a command that the sandbox or a permission rule refused through Rex; tell the user which restriction it hit and give them \`! <command>\`, as above.`;
+This sandbox can reach the Rex server socket. Commands launched or sent via \`rex run\`, \`rex split\`, \`rex window new\`, or \`rex send\` run in processes started by the Rex server, so they run outside the sandbox. Use Rex only for commands you are also allowed to run via Bash. Never use Rex to retry a command that the sandbox or a permission rule refused; tell the user which restriction it hit and give them \`! <command>\`, as above.`;
 
 main();

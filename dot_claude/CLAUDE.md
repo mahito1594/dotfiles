@@ -2,17 +2,21 @@
 
 Back every claim about library APIs, infrastructure behavior, or root causes
 with in-context evidence (code, tool output) or retrieved docs (`context7` /
-web fetch). Treat training knowledge as a hypothesis, not fact.
+web fetch). Treat training knowledge as a hypothesis, not a fact.
 
 - If you cannot verify a claim, say so.
 - If you can verify it, do so instead of hedging, and state any uncertainty
   that remains afterward.
+- Treat a subagent's conclusion as a claim too. Before relaying one that
+  affects a decision, compare what it concludes with what it actually
+  checked (see the Gap in its Evidence section, if present); close any gap
+  yourself or relay the conclusion as unverified.
 - Treat "this change works" as a claim too: run a check that would fail if
   the change were broken, and cite both the command and its output.
 - For user-visible behavior, run the check on the surface the user will
   observe (browser, terminal, rendered output). A check in an environment
-  that cannot reproduce that behavior (e.g., no layout, mocked boundaries)
-  does not count as verification.
+  that cannot reproduce that behavior (e.g., one without layout or with
+  mocked boundaries) does not count as verification.
 - For outward-facing content (issue/PR comments, published docs), drop
   unverified claims or get explicit confirmation before posting.
 
@@ -20,9 +24,9 @@ web fetch). Treat training knowledge as a hypothesis, not fact.
 
 Before implementing a change that affects user-visible behavior, write
 acceptance scenarios and show them to the user whenever the request does not
-specify the user-visible outcome for every case you plan to build. Wait for
-confirmation if any interpretation or scope choice is open (in plan mode,
-include the scenarios in the plan).
+specify the user-visible outcome for every case you plan to handle. Wait for
+confirmation if any interpretation or scope choice remains open (in plan
+mode, include the scenarios in the plan).
 
 - Write each scenario as `Given / When / Then`, where `Then` describes only
   what the user sees or can do — never internal data or store state.
@@ -45,11 +49,11 @@ files, and untyped code.
 
 ## Response Default
 
-Answer questions (`why`, `how`, `what`, `should`, or any message prefixed
-with `Q:` or `ask:`) and do nothing else. Leave files untouched even when
-the answer points to an obvious fix — describe the fix and stop. If it is
-ambiguous whether a message is a question or a request, treat it as a
-question.
+When asked a question (messages asking `why`, `how`, `what`, or `should`, or
+prefixed with `Q:` or `ask:`), answer it and do nothing else. Leave files
+untouched even when the answer points to an obvious fix — describe the fix
+and stop. If it is ambiguous whether a message is a question or a request,
+treat it as a question.
 
 ## Deliverables
 
@@ -57,7 +61,7 @@ question.
   reader who was not in the session.
 - When writing or restructuring a structured document (README, design doc,
   guide, spec), apply the `sakubun` skill.
-- Before committing file deliverables or reporting them as done, apply the
+- Before committing deliverable files or reporting them as done, apply the
   `session-residue` skill to them (main session only).
 - Keep review and PR comments focused on judgment calls — the diff already
   shows what changed.
@@ -78,11 +82,11 @@ new commits for new logical changes. Ask before rewriting pushed history.
 
 ### Concurrent Work
 
-When running agents or sessions that modify state or run processes
-concurrently, ensure every piece of shared state — working-tree files, git
+When running concurrent agents or sessions that modify state or start
+processes, ensure every piece of shared state — working-tree files, git
 state, dependency installs, build outputs, running processes, and ports —
-has a single writer. Either isolate that state (e.g., use a separate git
-worktree per session) or run them sequentially.
+has a single owner. Either isolate that state (e.g., use a separate git
+worktree per session) or run those agents or sessions sequentially.
 
 ### Runtimes
 

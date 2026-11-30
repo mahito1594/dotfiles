@@ -125,6 +125,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "^(Explore|general-purpose)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/subagent-evidence.mjs",
+            "timeout": 5
+          }
+        ]
       }
     ]
   },
@@ -136,9 +146,10 @@
     "context7@claude-plugins-official": true,
     "codex@openai-codex": true,
     "crit@crit": true,
+    "egm@egm": true,
     "discuss@pb-cc-plugins": true,
-    "session-residue@pb-cc-plugins": true,
-    "egm@egm": true
+    "harden@pb-cc-plugins": true,
+    "session-residue@pb-cc-plugins": true
   },
   "extraKnownMarketplaces": {
     "openai-codex": {
@@ -233,6 +244,7 @@
       "heroku *",
       "terraform *",
       "rtk terraform *",
+      "agent-browser *",
       "codex *",
       "pi *",
       "crit *",

@@ -20,6 +20,7 @@ LICENSE
 !.claude/hooks/
 !.claude/hooks/sandbox-context.mjs
 !.claude/hooks/rex-context.mjs
+!.claude/hooks/subagent-evidence.mjs
 
 # Opencode settings
 .config/opencode/**

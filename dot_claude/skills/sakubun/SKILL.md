@@ -22,21 +22,25 @@ prefer prose.
    order rather than appending them at the end.
 3. **Before finishing**: Check each section against its heading, verify
    that lists and parallel items are consistent without artificial
-   padding, and ensure notation and diagrams fit where the document will
-   be read.
+   padding, check that prose and list items distinguish facts,
+   constraints, and design rules with complete predicates, and ensure
+   notation and diagrams fit where the document will be read.
 
 ## Guidelines
 
 ### Decide the reader and their purpose first
 
-Before writing, identify who will read the document and what they will
-do with it; that purpose determines what belongs in the main text and
-what should stay out of the way. People and LLMs often read the same
-document for different reasons. Put what serves the primary reader in
-the main text. Details that only some readers need—such as the date a
-fact was verified or the source location that backs it up—should be
-easy to skip: brief, visually distinct, and placed where they do not
-interrupt a sentence.
+Before writing, identify who will read the document, what they will do
+with it, and where they will read it; the purpose determines what
+belongs in the main text and what should stay out of the way, and the
+reading surface guides format choices such as diagrams. People and LLMs
+often read the same document for different reasons. Put what serves the
+primary reader in the main text. Details that only some readers need—
+such as the date a fact was verified, a source location, or a short
+identifier appended in parentheses after a statement (e.g., a function
+name)—are fine to keep as long as they are easy to skip: brief,
+visually distinct, placed where they do not interrupt a sentence, and
+never replacing the main answer.
 
 When the reader or purpose is not clear from the request or existing
 context, do not guess silently. State your assumed reader and purpose in
@@ -67,25 +71,30 @@ they came for.
 
 After writing a section, check that its content matches the heading. If
 it does not, either move the mismatched material or rewrite the heading
-to fit. Prefer headings a first-time reader will recognize over terms
-coined while writing.
+to fit. Watch for implementation details fresh in mind—such as crates
+used, internal types, or language conventions obvious to any reader—and
+do not let them replace or clutter the answer the heading asks for (for
+example, listing libraries instead of each module's responsibility).
+Prefer headings a first-time reader will recognize over terms coined
+while writing.
 
 ### Keep each list to one kind of item
 
-A bulleted list signals that its items are the same kind of thing. When
-unrelated kinds share one list—such as a benefit, a constraint, and a
-workaround, or an output, a component, and a CLI option—readers have to
-figure out what each item represents one by one. This holds for
-single-line items just as much as for long ones.
+A bulleted list signals that its items are the same kind and level of
+thing. When unrelated kinds or levels share one list—such as a goal
+mixed with the measures that achieve it, or an output, a component, and
+a CLI option—readers have to figure out what each item represents one
+by one. This holds for single-line items just as much as for long ones.
 
-Make every item in a list the same kind of thing, and name that kind in
-the heading or lead-in sentence. Avoid splitting a few brief notes into
-many single-item lists or tiny subsections; when items do not form a
-clean parallel group, write them as prose instead. The same applies to
-steps that cause or depend on one another—write them as a numbered
-sequence or prose. Use a table when each cell stays brief and column
-headings help readers compare rows; do not force long prose into table
-cells.
+Make every item in a list the same kind and level, move higher-level
+framing (such as the overall goal) into lead-in prose, and name what
+the list covers in the heading or lead-in sentence. Avoid splitting a
+few brief notes into many single-item lists or tiny subsections; when
+items do not form a clean parallel group, write them as prose instead.
+The same applies to steps that cause or depend on one another—write
+them as a numbered sequence or prose. Use a table when each cell stays
+brief and column headings help readers compare rows; do not force long
+prose into table cells.
 
 ### Give parallel items the same structure
 
@@ -105,29 +114,54 @@ the layout, for example by splitting the section.
 ### Use custom notation consistently
 
 Readers infer what a symbol or formatting convention means from its
-first use and carry that expectation through the rest of the document.
-For example, if you use `->` to show transitions between steps,
-switching to another marker later looks like a different relationship,
-and reusing `->` for side notes or consequences blurs its meaning.
+first use and read the rest of that structure against that convention.
+For example, if a flow uses `└─` for branches, introducing a second
+marker for branches in the same flow forces readers to guess what
+changed, and reusing `└─` for side notes blurs its meaning.
 
-Within a document, use one notation for each relationship you introduce
-(such as branches, transitions, or annotations), and do not repurpose it
-for another meaning. Stick to standard Markdown where possible rather
+Within a single structure (such as a flow, diagram, or list)—and across
+structures of the same kind in the document—use one notation for each
+relationship you introduce (such as branches or transitions), and do
+not repurpose it for another meaning. Different sections with different
+structures do not need to force the same symbol where another form
+reads more naturally. Stick to standard Markdown where possible rather
 than inventing extra symbols.
 
-### Diagram flows with complex merges or loops
+### Diagram flows with merges or loops
 
-A numbered list works well for a linear path, simple early exits,
-branches that rejoin at the next step, or a single straightforward retry
-loop. When multiple branches rejoin far from where they split or loops
-cross several steps, forcing readers to track jumps like "go to step 7"
-in their head becomes hard to follow—use a diagram instead.
+A numbered list works well for a linear path, simple early exits, or a
+short branch that rejoins at the next step. Once a flow has branches
+that merge downstream or a loop that jumps back across steps—even one
+of each—forcing readers to track references like "go to step 5" or
+"return to step 2" in their head (or on paper) becomes hard to follow.
+Use a diagram instead.
 
 Choose a diagram format suited to where the document will be read:
 Mermaid renders as raw source where unsupported, and box-drawing text
 breaks without a monospace font. Avoid box-drawing layouts with boxes or
 columns whenever the labels include full-width (e.g., Japanese)
 characters, as alignment breaks even in monospace fonts.
+
+### Distinguish facts, constraints, and rules with complete sentences
+
+Readers of a design doc or specification need to tell apart three
+things: what happens to be true today (current state), what cannot be
+changed due to external factors (external constraint), and what was
+chosen as a rule to uphold (design norm). Omitting predicates—such as
+using noun-ending fragments in prose, specifications, or numbered
+steps—erases that distinction. Because complex items eventually require
+a verb anyway, omitting predicates also leads to mixed sentence endings
+within the same paragraph or list, and can break grammar through forced
+nominalization.
+
+Write complete sentences with explicit predicates wherever you write
+prose, specifications, or steps; table cells and short labels are not
+sentences and do not need verbs. When stating a design decision, choose
+a subject and verb that clearly distinguish a rule from a description
+of current code. In Japanese, for example, avoid noun-ending fragments
+(`体言止め`) in prose or list items, and distinguish current state
+(`〜している`) from design rules (`〜する` / `〜とする`, making the
+code the object rather than the actor).
 
 ### Keep logical order when updating living documents
 
