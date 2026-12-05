@@ -3,8 +3,6 @@
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "CLAUDE_CODE_NO_FLICKER": "1",
-    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "80",
     "CLAUDE_AFK_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_THRIFTY_SONIC": "0"
   },
@@ -205,6 +203,7 @@
       "allowWrite": [
         "/tmp",
         "/private/tmp",
+        "~/Library/Application Support/rtk",
         "~/.npm",
         "~/.cache/node",
         "~/.local/share/pnpm",
@@ -251,11 +250,17 @@
       "pnpm dev *"
     ]
   },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
   "showClearContextOnPlanAccept": true,
   "plansDirectory": "./.claude/plans",
   "timeFormat": "auto",
   "autoMemoryEnabled": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "spinnerTipsEnabled": false
 }
