@@ -21,9 +21,5 @@
 	dft = -c diff.external=difft diff
 [fetch]
 	prune = true
-[credential "https://github.com"]
-	helper = 
-	helper = !gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !gh auth git-credential
+[url "git@github.com:"]
+	insteadOf = https://github.com/

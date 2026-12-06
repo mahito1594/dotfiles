@@ -17,7 +17,6 @@ cargo-binstall = "latest"
 "aqua:sharkdp/fd" = "latest"
 "aqua:suzuki-shunsuke/pinact" = "latest"
 "aqua:x-motemen/ghq" = "latest"
-"aqua:zellij-org/zellij" = "latest"
 cocogitto = "latest"
 "cargo:eza" = "latest"
 "cargo:jscpd" = "latest"
@@ -37,6 +36,7 @@ zizmor = "latest"
 "packslip:github.com/max-sixty/worktrunk" = "latest"
 "github:docker/sbx-releases" = "latest"
 mr-boxington = "latest"
+nono = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = []
