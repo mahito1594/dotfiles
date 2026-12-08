@@ -13,6 +13,10 @@ brew install --cask alacritty ghostty font-plemol-jp-nf font-moralerspace-hw-jpd
 chezmoi init --apply git@github.com:mahito1594/dotfiles.git
 ```
 
+以下のフォントをインストールする:
+
+- [M PLUS 1 CODE LIG](https://github.com/coz-m/MPLUS_FONTS)
+
 chezmoi 管理外の `$HOME/.zshenv` だけは手で作る:
 
 ```sh

@@ -1,0 +1,51 @@
+// Gram settings
+//
+// For information on how to configure Gram, see the Gram
+// documentation: gram://docs/configuring-gram
+//
+// To see all of Gram's default settings without changing your
+// custom settings, run `gram: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "git": {
+    "inline_blame": {
+      "enabled": false
+    }
+  },
+  "ssh_connections": [],
+  "ui_font_family": "M PLUS 1 Code",
+  "ui_font_size": 16.0,
+  "buffer_font_family": "M PLUS 1 Code LIG",
+  "buffer_font_weight": 400.0,
+  "buffer_font_size": 18.0,
+  "buffer_font_features": {
+    "calt": true,
+    "ss01": true,
+    "cv02": true
+  },
+  // "ui_font_family": "Moralerspace Argon HWJPDOC",
+  // "ui_font_size": 14,
+  // "buffer_font_family": "Moralerspace Argon HWJPDOC",
+  // "buffer_font_size": 16.0,
+  // "buffer_font_features": {
+  //   "calt": true,
+  //   "liga": true,
+  //   "ss01": true,
+  //   "ss02": true,
+  //   "ss03": true,
+  //   "ss04": true,
+  //   "ss05": true,
+  //   "ss06": true,
+  //   "ss07": true,
+  //   "ss08": true,
+  //   "ss09": true,
+  //   "ss10": true
+  // },
+  "buffer_line_height": "standard",
+  "base_keymap": "VSCode",
+  "theme": {
+    "mode": "system",
+    "light": "Catppuccin Latte",
+    "dark": "Catppuccin Macchiato",
+  },
+}
