@@ -5,7 +5,7 @@
   "meta": {
     "name": "pi-local",
     "version": "1.0.0",
-    "description": "Pi coding agent with mise-managed tools, synthetic.new and ChatGPT providers",
+    "description": "Pi coding agent with mise-managed tools, synthetic.new, HelloCloud and ChatGPT providers",
     "author": "Mahito TANNO"
   },
   "security": {
@@ -74,6 +74,7 @@
     "block": false,
     "allow_http2": false,
     "allow_domain": [
+      "pi.dev",
       "api.synthetic.new",
       "models.dev",
       "mcp.context7.com",
@@ -103,7 +104,18 @@
     "listen_port_range": [],
     "connect_port": [],
     "no_proxy": [],
-    "custom_credentials": {},
+    "credentials": [
+      "hai"
+    ],
+    "custom_credentials": {
+      "hai": {
+        "upstream": "https://api.router.hello.ai",
+        "credential_key": "hai_api_key",
+        "env_var": "HAI_API_KEY",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}"
+      }
+    },
     "tls_intercept": null,
     "upstream_proxy": null,
     "upstream_bypass": [],

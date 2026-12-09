@@ -19,7 +19,8 @@
     {
       "source": "npm:pi-subagents",
       "prompts": []
-    }
+    },
+    "npm:@mahito1594/pi-hellocloud"
   ],
   "subagents": {
     "agentOverrides": {

@@ -1,0 +1,62 @@
+# nono
+
+[nono](https://github.com/nolabs-ai/nono) の profile です。
+
+## API key の登録
+
+profile のうち credential proxy を使うもの (`network.custom_credentials`) は、API key を macOS の Keychain から読みます。
+sandbox の中のプロセスには phantom token だけが渡り、本物の key は nono の proxy が通信時に差し込みます。
+`credential_key` にアカウント名だけを書いた route は、Keychain の service `nono` からそのアカウントの key を読みます
+(nono の [Credential Injection](https://github.com/nolabs-ai/nono/blob/main/docs/cli/features/credential-injection.mdx) を参照)。
+
+| アカウント | 使う profile と route | key の発行元 |
+|---|---|---|
+| `hai_api_key` | `pi-local` の `hai` | [HelloCloud のコンソール](https://router.hello.ai/console/) |
+
+### 登録する
+
+sandbox の外のターミナルで、次を実行してください。
+
+```sh
+security add-generic-password -s nono -a hai_api_key -w
+```
+
+`-w` を最後に置くと、key を入力するプロンプトが出ます。
+`-w <key>` のように key を引数で渡すと、シェルの履歴やプロセス一覧に key が残るので避けてください。
+
+### 確かめる
+
+key が登録されているかは、次のコマンドで確かめられます。`-w` を付けないので、key は表示されません。
+
+```sh
+security find-generic-password -s nono -a hai_api_key
+```
+
+nono が key を読めているかは、sandbox の中の環境変数で確かめられます。
+
+```sh
+nono run --profile pi-local -- env | grep '^HAI_'
+```
+
+HelloCloud の本物の key は `hello_` で始まります。
+`HAI_API_KEY` が `hello_` で始まらない phantom token になっていれば、nono は key を読めています。
+key が無いと、nono は `Credential not found for route 'hai'` と警告します。
+
+### 更新・削除する
+
+key を作り直したときは、`-U` を付けて上書きします。
+
+```sh
+security add-generic-password -U -s nono -a hai_api_key -w
+```
+
+使わなくなった key は、次のコマンドで削除します。
+
+```sh
+security delete-generic-password -s nono -a hai_api_key
+```
+
+## 注意
+
+ホストのシェルで、route の `env_var` と同じ名前の環境変数 (例: `HAI_API_KEY`) に本物の key を設定しないでください。
+Keychain に key が無いとき、nono はその環境変数を本物の key のまま sandbox に渡します (nono 0.83.0 で確認)。
