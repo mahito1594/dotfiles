@@ -90,7 +90,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
             "timeout": 5
           }
         ]
@@ -214,6 +214,7 @@
         "~/.config/cargo/git",
         "~/Library/Caches/mbx",
         "~/.crit",
+        "~/.local/state/gafol",
         "~/notes"
       ]
     },
@@ -240,10 +241,15 @@
       "aws *",
       "rtk aws *",
       "fly *",
-      "heroku *",
+      "rtk fly *",
+      "cf *",
+      "rtk cf *",
       "terraform *",
       "rtk terraform *",
+      "auth0 *",
+      "rtk auth0 *",
       "agent-browser *",
+      "agy *",
       "codex *",
       "pi *",
       "crit *",
