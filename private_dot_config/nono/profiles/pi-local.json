@@ -30,6 +30,7 @@
   "filesystem": {
     "allow": [
       "$HOME/.npm",
+      "$XDG_DATA_HOME/npm",
       "$XDG_DATA_HOME/pnpm",
       "$XDG_DATA_HOME/rustup",
       "$XDG_CONFIG_HOME/cargo/registry",
@@ -39,6 +40,8 @@
       "$HOME/notes"
     ],
     "read": [
+      "$XDG_CONFIG_HOME/npm",
+      "$XDG_CONFIG_HOME/pnpm",
       "$XDG_CONFIG_HOME/cargo",
       "$HOME/Library/Application Support/com.superlogical.rex/RexServer",
       "$XDG_STATE_HOME/rex",
@@ -46,8 +49,7 @@
     ],
     "write": [],
     "allow_file": [
-      "/bin/ps",
-      "/model"
+      "/bin/ps"
     ],
     "read_file": [
       "$XDG_CONFIG_HOME/git/user"
@@ -85,6 +87,7 @@
       "github.com",
       "*.github.com",
       "*.githubusercontent.com",
+      "*.blob.core.windows.net",
       "gitlab.com",
       "rust-lang.org",
       "*.rust-lang.org",
@@ -197,10 +200,17 @@
             "sandbox": {
               "fs_read": [
                 "$XDG_CONFIG_HOME/gh",
-                "$WORKDIR"
+                "$XDG_CACHE_HOME/gh",
+                "$WORKDIR",
+                "/opt/homebrew",
+                "@git:toplevel"
               ],
-              "fs_read_file": [],
-              "fs_write": [],
+              "fs_read_file": [
+                "@git:config-files"
+              ],
+              "fs_write": [
+                "$XDG_CACHE_HOME/gh"
+              ],
               "fs_write_file": [],
               "use_credentials": [],
               "credentials": [
@@ -215,7 +225,12 @@
                 }
               ],
               "argv_prepend": [],
-              "network": null,
+              "network": {
+                "allow_domain": [
+                  "*.githubusercontent.com",
+                  "*.blob.core.windows.net"
+                ]
+              },
               "environment": {
                 "allow_vars": [
                   "PATH",
