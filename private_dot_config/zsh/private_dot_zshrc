@@ -257,7 +257,8 @@ function yz() {
 }
 
 function killport() {
-  local result action selected pid
+  local result action selected
+  local -a lines pids
   result=$(
     lsof -nP -iTCP -sTCP:LISTEN -Fpcn |
       awk '
@@ -268,6 +269,7 @@ function killport() {
         }
       ' |
       fzf \
+        --multi \
         --delimiter=$'\t' \
         --with-nth=2 \
         --header="$(printf '%-20s %s' PROCESS ADDRESS)" \
@@ -275,15 +277,17 @@ function killport() {
         --expect=enter,ctrl-k
   ) || return
 
+  [[ "$result" == *$'\n'* ]] || return
   action=${result%%$'\n'*}
   selected=${result#*$'\n'}
   [[ -n "$selected" ]] || return
 
-  pid=${selected%%$'\t'*}
+  lines=("${(@f)selected}")
+  pids=("${(@u)lines%%$'\t'*}")
 
   case "$action" in
-    enter)  kill -TERM "$pid" ;;
-    ctrl-k) kill -KILL "$pid" ;;
+    enter)  kill -TERM "${pids[@]}" ;;
+    ctrl-k) kill -KILL "${pids[@]}" ;;
   esac
 }
 
@@ -297,9 +301,12 @@ function sbx-pi() {
     "$@"
 }
 
-## alias
 if type ghq &>/dev/null && type fzf &>/dev/null; then
-    alias repo='cd $(ghq list -p | fzf)'
+  function repo() {
+    local dir
+    dir=$(ghq list -p | fzf) || return
+    [[ -n "$dir" ]] && builtin cd -- "$dir"
+  }
 fi
 
 ## Editor
