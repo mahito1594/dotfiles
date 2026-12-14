@@ -36,7 +36,11 @@ zizmor = "latest"
 "packslip:github.com/max-sixty/worktrunk" = "latest"
 "github:docker/sbx-releases" = "latest"
 mr-boxington = "latest"
+"npm:agent-browser" = "latest"
+"github:zenbu-labs/terminal-browser" = "latest"
 nono = "latest"
+"npm:cf" = "latest"
+age = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = []
