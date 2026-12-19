@@ -24,15 +24,6 @@
       "Bash(gh pr diff *)",
       "Bash(gh run list *)",
       "Bash(gh run view *)",
-      "Bash(rtk gh issue list *)",
-      "Bash(rtk gh issue view *)",
-      "Bash(rtk gh pr list *)",
-      "Bash(rtk gh pr checkout *)",
-      "Bash(rtk gh pr checks *)",
-      "Bash(rtk gh pr view *)",
-      "Bash(rtk gh pr diff *)",
-      "Bash(rtk gh run list *)",
-      "Bash(rtk gh run view *)",
       "Bash(fly checks *)",
       "Bash(fly logs *)",
       "Bash(crit comment *)",
@@ -64,27 +55,12 @@
       "Bash(fly ssh*)",
       "Bash(git push *)",
       "Bash(gh issue create *)",
-      "Bash(gh pr create *)",
-      "Bash(rtk brew *)",
-      "Bash(rtk git push *)",
-      "Bash(rtk gh issue create *)",
-      "Bash(rtk gh pr create *)"
+      "Bash(gh pr create *)"
     ],
     "defaultMode": "auto"
   },
   "model": "opus",
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook claude"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "hooks": [
@@ -203,7 +179,6 @@
       "allowWrite": [
         "/tmp",
         "/private/tmp",
-        "~/Library/Application Support/rtk",
         "~/.npm",
         "~/.cache/node",
         "~/.local/share/pnpm",
@@ -233,21 +208,13 @@
     "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
       "docker *",
-      "rtk docker *",
       "git *",
-      "rtk git *",
       "gh *",
-      "rtk gh *",
       "aws *",
-      "rtk aws *",
       "fly *",
-      "rtk fly *",
       "cf *",
-      "rtk cf *",
       "terraform *",
-      "rtk terraform *",
       "auth0 *",
-      "rtk auth0 *",
       "agent-browser *",
       "agy *",
       "codex *",
