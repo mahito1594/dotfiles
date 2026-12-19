@@ -19,7 +19,6 @@ cargo-binstall = "latest"
 "aqua:x-motemen/ghq" = "latest"
 cocogitto = "latest"
 "cargo:eza" = "latest"
-"cargo:jscpd" = "latest"
 difftastic = "latest"
 flyctl = "latest"
 ghalint = "latest"
@@ -41,6 +40,7 @@ mr-boxington = "latest"
 nono = "latest"
 "npm:cf" = "latest"
 age = "latest"
+jscpd = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = []
