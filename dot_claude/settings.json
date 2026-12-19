@@ -27,9 +27,7 @@
       "Bash(fly checks *)",
       "Bash(fly logs *)",
       "Bash(crit comment *)",
-      "Bash(crit plan *)",
-      "mcp__plugin_context7_context7__resolve-library-id",
-      "mcp__plugin_context7_context7__query-docs"
+      "Bash(crit plan *)"
     ],
     "deny": [
       "Bash(sudo *)",
@@ -117,7 +115,6 @@
     "command": "pnpm dlx ccstatusline@latest"
   },
   "enabledPlugins": {
-    "context7@claude-plugins-official": true,
     "codex@openai-codex": true,
     "crit@crit": true,
     "egm@egm": true,
