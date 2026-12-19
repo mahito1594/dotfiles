@@ -1,6 +1,6 @@
 ---
 name: sakubun
-description: "Guidelines for writing, updating, and restructuring readable structured documents—such as READMEs, design docs, specifications, guides, runbooks, and notes with headings, lists, tables, or diagrams—for both people and LLMs. Use this skill when creating a new structured document, adding sections to an existing doc, or rewriting/organizing a doc for readability—for example when the user says 'write a README', 'document this design', 'update the guide', '設計書を書いて', 'ドキュメントを整理して', 'READMEを更新して', '手順書を作って', '読みやすく書き直して', or invokes '/sakubun'. Do NOT trigger for short conversational answers, quick Q&A replies, commit messages, short PR descriptions, or inline code comments."
+description: "Write, update, or reorganize structured documents such as READMEs, design docs, specifications, guides, runbooks, and notes so that both people and LLMs can follow them easily. Use when creating or revising these documents, including when the user asks to improve their organization or readability. Do not use for short conversational answers, quick Q&A replies, commit messages, short PR descriptions, or inline code comments."
 ---
 
 # Sakubun — Writing Structured Documents
@@ -71,10 +71,10 @@ they came for.
 
 After writing a section, check that its content matches the heading. If
 it does not, either move the mismatched material or rewrite the heading
-to fit. Watch for implementation details fresh in mind—such as crates
-used, internal types, or language conventions obvious to any reader—and
-do not let them replace or clutter the answer the heading asks for (for
-example, listing libraries instead of each module's responsibility).
+to fit. Keep implementation details only when they help answer the
+question implied by the heading. For example, a section about module
+responsibilities should explain what each module does, not just list
+the libraries it uses.
 Prefer headings a first-time reader will recognize over terms coined
 while writing.
 
@@ -129,12 +129,13 @@ than inventing extra symbols.
 
 ### Diagram flows with merges or loops
 
-A numbered list works well for a linear path, simple early exits, or a
-short branch that rejoins at the next step. Once a flow has branches
-that merge downstream or a loop that jumps back across steps—even one
-of each—forcing readers to track references like "go to step 5" or
-"return to step 2" in their head (or on paper) becomes hard to follow.
-Use a diagram instead.
+A numbered list works well for a linear sequence, an early exit, or a
+short branch that rejoins at the next step.
+
+Use a diagram when readers would otherwise need to jump between
+nonadjacent steps to follow a branch or loop. A diagram shows where
+paths split, rejoin, or repeat without making readers trace references
+like "go to step 5" or "return to step 2".
 
 Choose a diagram format suited to where the document will be read:
 Mermaid renders as raw source where unsupported, and box-drawing text
@@ -156,12 +157,14 @@ nominalization.
 
 Write complete sentences with explicit predicates wherever you write
 prose, specifications, or steps; table cells and short labels are not
-sentences and do not need verbs. When stating a design decision, choose
-a subject and verb that clearly distinguish a rule from a description
-of current code. In Japanese, for example, avoid noun-ending fragments
-(`体言止め`) in prose or list items, and distinguish current state
-(`〜している`) from design rules (`〜する` / `〜とする`, making the
-code the object rather than the actor).
+sentences and do not need verbs. In Japanese, avoid noun-ending
+fragments (`体言止め`) in prose and list items. Make clear whether a
+statement describes the current implementation, identifies an external
+constraint, or specifies a design rule:
+
+- Current state: `現在の実装では、入力を UTF-8 として読み込んでいる。`
+- External constraint: `外部 API の仕様上、UTF-8 以外の文字コードは使用できない。`
+- Design rule: `出力ファイルの文字コードは UTF-8 とする。`
 
 ### Keep logical order when updating living documents
 

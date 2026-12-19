@@ -33,11 +33,15 @@
       "Bash(sudo *)",
       "Bash(rm -rf *)",
       "Bash(git reset *)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop *)",
       "Bash(psql *)",
       "Bash(mysql *)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
       "Read(~/.config/zsh/.zshenv)",
       "Read(~/.config/zsh/.zshenv.local)"
     ],
@@ -204,7 +208,6 @@
     },
     "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
-      "docker *",
       "git *",
       "gh *",
       "aws *",

@@ -13,6 +13,13 @@ web fetch). Treat training knowledge as a hypothesis, not a fact.
   yourself or relay the conclusion as unverified.
 - Treat "this change works" as a claim too: run a check that would fail if
   the change were broken, and cite both the command and its output.
+- Prefer the project's own verification commands (`package.json` scripts,
+  `Makefile` targets, CI commands). Invoking tools directly (e.g., `tsc`
+  instead of `pnpm typecheck`) can silently skip relevant packages, files,
+  or configuration.
+- When testing against a local server, use the address it reports on
+  startup. If the default port is already in use, you may otherwise end up
+  testing a different instance.
 - For user-visible behavior, run the check on the surface the user will
   observe (browser, terminal, rendered output). A check in an environment
   that cannot reproduce that behavior (e.g., one without layout or with
@@ -37,15 +44,6 @@ mode, include the scenarios in the plan).
 
 When reporting completion, mark each scenario `PASS (evidence)`, `FAIL`, or
 `UNTESTED (what would test it)`.
-
-## Blast Radius
-
-When changing anything visible to the type system — a signature, a type or
-enum shape, or an export — make the edit first, then run the project's type
-checker across all packages and test targets to surface every affected call
-site. Unlike `grep`, the type checker resolves same-named symbols by type.
-Use `grep` only for what the checker cannot see: strings, comments, config
-files, and untyped code.
 
 ## Response Default
 
@@ -80,16 +78,9 @@ On unpushed branches, fold follow-up fixes into the commit they belong to
 (`git commit --fixup=<sha>`, then `git rebase --autosquash <base>`); reserve
 new commits for new logical changes. Ask before rewriting pushed history.
 
-### Concurrent Work
-
-When running concurrent agents or sessions that modify state or start
-processes, ensure every piece of shared state — working-tree files, git
-state, dependency installs, build outputs, running processes, and ports —
-has a single owner. Either isolate that state (e.g., use a separate git
-worktree per session) or run those agents or sessions sequentially.
-
 ### Runtimes
 
 Runtimes and dev tools are managed machine-wide by `mise`, with shims on
-`PATH`. Invoke tools directly (do not use `mise exec`), and pin versions
-with `mise use <tool>@<version>` rather than bare `mise install`.
+`PATH`. Invoke tools directly rather than through `mise exec`: the shims
+already resolve the pinned version. Pin versions with
+`mise use <tool>@<version>` rather than bare `mise install`.

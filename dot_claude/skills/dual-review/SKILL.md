@@ -1,6 +1,6 @@
 ---
 name: dual-review
-description: "Dual-AI pull request review that runs both Claude and OpenAI Codex as independent reviewers, merges their findings into a unified report, and can apply fixes with Codex re-review. Use this skill when the user wants multiple AI perspectives on changes: mentions reviewing with Codex, asks for dual/combined review, wants both Claude and Codex opinions, or says things like 'codex にもレビューさせて', 'codex と一緒にレビュー', 'review PR with codex', 'dual review PR 123', 'codex とローカルの変更をレビュー', 'dual review my branch'. Works with both GitHub PRs and local uncommitted/branch changes. Do NOT trigger for simple PR reviews that don't mention Codex or dual/combined review — those belong to the code-review command."
+description: "Run independent reviews of a GitHub PR or local changes with Claude and OpenAI Codex, then merge their findings into one report. Use when the user asks for both Claude and Codex to review a change, wants a second opinion from Codex, or requests two independent AI reviews. Do not use for ordinary code reviews or requests for Codex alone."
 ---
 
 # Dual-AI Review
@@ -57,25 +57,27 @@ Then read the full contents of each changed file (not just the diff) for context
 
 ## Phase 2: Choose Models and Effort
 
-Use `AskUserQuestion` to ask the reviewer configuration explicitly, every run — both
-wings and the effort are visible choices; nothing is derived or silently prescribed.
-Match the choices to the size and risk of the change: large or security-sensitive
-changes warrant the flagship pair at high effort, while small low-risk PRs run fine
-on the balanced pair at medium (no numeric thresholds — judge per change).
+Model choice and reasoning effort affect both review quality and cost.
+Use `AskUserQuestion` on every run so the user can weigh that trade-off
+and choose both reviewer models and the Codex reasoning effort.
 
-Ask in a single prompt, putting the recommended option first with a
-"(Recommended)" label:
+Match your recommendation to the size and risk of the change: recommend the
+flagship pair at high effort for large or security-sensitive changes, and the
+balanced pair at medium for small, low-risk changes (no numeric thresholds —
+judge per change).
 
-1. **Claude reviewer model** — `opus` (recommended; large or security-sensitive
-   changes) or `sonnet` (small, low-risk changes).
-2. **Codex model** — `gpt-6.1-sol` (recommended; pairs with opus) /
-   `gpt-6.1-terra` (pairs with sonnet) / `gpt-6-luna` (fast, cost-sensitive).
-   `gpt-6-astra`, older generations, or anything else the user names go through
-   the free-text option.
-3. **Codex reasoning effort** — `high` (recommended) / `medium` / `xhigh`.
-   The full range is `low`–`ultra`: `ultra` is unavailable on luna models, and
-   `max` on models older than 5.6. Reserve `max`/`ultra` for especially critical
-   reviews (pick via the free-text option).
+Ask in a single prompt, putting the recommended option for this change first with
+a "(Recommended)" label:
+
+1. **Claude reviewer model** — `opus` (flagship; large or security-sensitive
+   changes) / `sonnet` (balanced; small, low-risk changes).
+2. **Codex model** — `gpt-6.1-sol` (flagship; pairs with opus) /
+   `gpt-6.1-terra` (balanced; pairs with sonnet) / `gpt-6-luna` (fast,
+   cost-sensitive). `gpt-6-astra` (premium, explicit request only), older
+   generations, or anything else the user names go through the free-text option.
+3. **Codex reasoning effort** — `high` / `medium` / `xhigh`.
+   The full range is `low`–`ultra`; reserve `max`/`ultra` for especially
+   critical reviews (pick via the free-text option).
 
 After the answers come back, **validate the combination before proceeding**:
 `ultra` does not run on luna models, and `max` does not run on models older than
@@ -88,22 +90,19 @@ Coherent pairs, for reference: `opus` × `gpt-6.1-sol` × `high` (flagship tier)
 when the change calls for it — the questions above never force a pairing.
 
 <!--
-  MODEL MAINTENANCE POINT — current-generation options listed as of 2026-11. This
-  block is the single place model names live in this skill; update it here when a
-  generation changes rather than scattering names through the phases. Do NOT inherit
-  `~/.codex/config.toml` (it lags) and do NOT parse `models_cache.json` (internal,
-  schema-unstable) — list the options here and let the user pick. When updating,
-  check the current catalog by hand with `codex debug models`.
+  MODEL MAINTENANCE POINT — current-generation options listed as of 2026-11.
+  Phase 2 is the only section where model names appear in this skill; update
+  them here when a generation changes rather than scattering names through later
+  phases. Do not use `~/.codex/config.toml` as a model catalog: the user's
+  configured default may not reflect the models currently available. Do not
+  parse `models_cache.json` either: its internal schema may change. When
+  updating the options, check the catalog manually with `codex debug models`.
   Codex: gpt-6-astra=premium, gpt-6.1-sol=flagship, gpt-6.1-terra=balanced,
   gpt-6-luna=fast.
   Claude: opus (Opus 5.5) is the code-review flagship; sonnet is the balanced tier; fable is
   a premium exception (always-on thinking, no prefill) — explicit-request only.
   fable's Codex counterpart is gpt-6-astra, likewise explicit-request only.
 -->
-
-Codex model options: `gpt-6.1-sol` (flagship) · `gpt-6.1-terra` (balanced) ·
-`gpt-6-luna` (fast) · `gpt-6-astra` (premium, explicit request only) · or a
-specific/older model the user names.
 
 Carry the chosen `<claude-model>`, `<codex-model>`, and `<effort>` into Phase 3.
 
@@ -140,8 +139,8 @@ Severity:
 
 ### Claude Review
 
-Use the `diff-reviewer` agent with an **explicit model**: pass the `<claude-model>`
-chosen in Phase 2 (the per-call model overrides the agent's `sonnet` default).
+Use the `diff-reviewer` agent with the `<claude-model>` chosen in Phase 2.
+Pass it explicitly to override the agent's default model.
 
 Give it:
 
@@ -153,7 +152,8 @@ Give it:
 
 ### Codex Review
 
-Run Codex in read-only sandbox. **Write the review prompt to a file in the session
+Run Codex with its own read-only sandbox (`--sandbox read-only`).
+**Write the review prompt to a file in the session
 scratchpad directory, then pass Codex a one-line prompt that points at it**, and
 have Codex write its final message to another scratchpad file with `-o`:
 
@@ -164,13 +164,16 @@ codex exec --skip-git-repo-check -m <codex-model> --config model_reasoning_effor
 Run it with the Bash tool's `run_in_background` (reviews outlast the default
 timeout), then read `<output-file>` once it completes.
 
-**Run `codex` as a bare command** — no pipe, redirect, chaining, or multi-line
-argument. It runs outside the sandbox only via `sandbox.excludedCommands`
-(`codex *`), which exempts nothing else on the line.
+**Run `codex` as a standalone command** without pipes, redirects, command
+chaining, or multiline arguments. The `codex *` exclusion in Claude Code's
+sandbox settings is intended for standalone invocations.
 
 The review prompt should include:
 
-- The list of changed files with instructions to read each one
+- The base ref and the list of changed files with instructions to read the full
+  contents of each
+- The full diff text (or the path to a scratchpad file containing it)
+- PR description / branch name for context
 - The Review Criteria block above, verbatim
 - An instruction to report only problems the change introduces, each with severity
   and `file:line`
@@ -181,7 +184,7 @@ Codex's progress and any errors.
 ## Phase 4: Merge and Present Results
 
 **Wait for both reviewers to finish before merging.** Do not emit an intermediate
-report from whichever wing returns first — the value is in the cross-check, which
+report from whichever reviewer returns first — the value is in the cross-check, which
 requires both. Once both are in, combine them into a unified report. Deduplicate
 findings that overlap (even if worded differently) and note which reviewer(s)
 detected each one.
