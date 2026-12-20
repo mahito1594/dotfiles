@@ -2,6 +2,14 @@
 
 [nono](https://github.com/nolabs-ai/nono) の profile です。
 
+## JSON Schema の出力
+
+インストールしている nono の設定ファイルの JSON Schema は次のコマンドで生成します。
+
+```sh
+nono profile schema --output $XDG_CONFIG_HOME/nono/nono-profile.schema.json
+```
+
 ## API key の登録
 
 profile のうち credential proxy を使うもの (`network.custom_credentials`) は、API key を macOS の Keychain から読みます。
