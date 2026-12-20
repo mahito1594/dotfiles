@@ -13,7 +13,8 @@
         "+extensions/web-search/index.ts",
         "+extensions/command-quotas/index.ts",
         "-extensions/usage-status/index.ts",
-        "-extensions/quota-warnings/index.ts"
+        "-extensions/quota-warnings/index.ts",
+        "-extensions/fast-mode/index.ts"
       ]
     },
     {
