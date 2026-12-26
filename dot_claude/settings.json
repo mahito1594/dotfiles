@@ -223,11 +223,6 @@
       "pnpm dev *"
     ]
   },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "autoCompactWindow": "auto"
-    }
-  },
   "showClearContextOnPlanAccept": true,
   "plansDirectory": "./.claude/plans",
   "timeFormat": "auto",
