@@ -42,7 +42,8 @@
       "Read(**/.env.*)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
-      "Read(~/.config/zsh/.zshenv)",
+      "Read(~/.config/aws/**)",
+      "Read(~/.config/azure/**)",
       "Read(~/.config/zsh/.zshenv.local)"
     ],
     "ask": [
