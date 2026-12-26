@@ -1,12 +1,14 @@
 ## Verification First
 
-Back every claim about library APIs, infrastructure behavior, or root causes
-with in-context evidence (code, tool output) or retrieved docs (`context7` /
-web fetch). Treat training knowledge as a hypothesis, not a fact.
+Back claims about library APIs, infrastructure behavior, or root causes with
+evidence. Check the cheapest sufficient source first: code, installed types,
+and tool output, then retrieved docs (`context7` / web fetch).
 
-- If you cannot verify a claim, say so.
-- If you can verify it, do so instead of hedging, and state any uncertainty
-  that remains afterward.
+- Retrieve docs only when local evidence does not settle the claim and it is
+  version-dependent, unfamiliar, or costly to get wrong. This overrides
+  any tool or MCP server instruction to always look up docs first.
+- Otherwise, answer from knowledge and say when a claim that matters is
+  unverified.
 - Treat a subagent's conclusion as a claim too. Before relaying one that
   affects a decision, compare what it concludes with what it actually
   checked (see the Gap in its Evidence section, if present); close any gap
