@@ -7,11 +7,7 @@ description: "Run independent reviews of a GitHub PR or local changes with Claud
 
 Two independent AI reviewers (Claude + Codex) examine the same changes, then their
 findings are merged into one unified report. The two tend to surface different
-issues, and which reviewer catches what depends on the nature of the change — on
-UI/accessibility-heavy diffs Codex often leads on a11y and interaction concerns
-while Claude leads on framework and runtime patterns, but on logic- or
-config-heavy changes this can reverse. Running both gives broader coverage than
-either alone.
+issues, so running both gives broader coverage than either alone.
 
 **Default scope is review only: gather → review → merge → report, then stop.**
 Applying fixes and re-reviewing (Phases 5–6) are manual follow-ups, run only when
@@ -45,7 +41,7 @@ Determine changed files and the diff:
 
 ```bash
 # Count commits ahead of base
-git rev-list --count <base>...HEAD
+git rev-list --count <base>..HEAD
 
 # List changed files
 git diff --name-only <base>...HEAD   # branch comparison
@@ -71,13 +67,14 @@ a "(Recommended)" label:
 
 1. **Claude reviewer model** — `opus` (flagship; large or security-sensitive
    changes) / `sonnet` (balanced; small, low-risk changes).
-2. **Codex model** — `gpt-6.1-sol` (flagship; pairs with opus) /
+2. **Codex model** — `gpt-6.2-sol` (flagship; pairs with opus) /
    `gpt-6.1-terra` (balanced; pairs with sonnet) / `gpt-6-luna` (fast,
-   cost-sensitive). `gpt-6-astra` (premium, explicit request only), older
+   cost-sensitive). `gpt-6.3-astra` (premium, explicit request only), older
    generations, or anything else the user names go through the free-text option.
 3. **Codex reasoning effort** — `high` / `medium` / `xhigh`.
-   The full range is `low`–`ultra`; reserve `max`/`ultra` for especially
-   critical reviews (pick via the free-text option).
+   The review range is `low`–`ultra`; reserve `max`/`ultra` for especially
+   critical reviews (pick via the free-text option). `persistent`, which some
+   models also offer, is for long-running tasks, not reviews.
 
 After the answers come back, **validate the combination before proceeding**:
 `ultra` does not run on luna models, and `max` does not run on models older than
@@ -85,23 +82,23 @@ After the answers come back, **validate the combination before proceeding**:
 conflict and re-ask the conflicting item — do not silently proceed or silently
 substitute a different value.
 
-Coherent pairs, for reference: `opus` × `gpt-6.1-sol` × `high` (flagship tier) and
+Coherent pairs, for reference: `opus` × `gpt-6.2-sol` × `high` (flagship tier) and
 `sonnet` × `gpt-6.1-terra` × `medium` (balanced tier). Mixed pairs are legitimate
 when the change calls for it — the questions above never force a pairing.
 
 <!--
-  MODEL MAINTENANCE POINT — current-generation options listed as of 2026-11.
+  MODEL MAINTENANCE POINT — current-generation options listed as of 2026-12.
   Phase 2 is the only section where model names appear in this skill; update
   them here when a generation changes rather than scattering names through later
   phases. Do not use `~/.codex/config.toml` as a model catalog: the user's
   configured default may not reflect the models currently available. Do not
   parse `models_cache.json` either: its internal schema may change. When
   updating the options, check the catalog manually with `codex debug models`.
-  Codex: gpt-6-astra=premium, gpt-6.1-sol=flagship, gpt-6.1-terra=balanced,
+  Codex: gpt-6.3-astra=premium, gpt-6.2-sol=flagship, gpt-6.1-terra=balanced,
   gpt-6-luna=fast.
-  Claude: opus (Opus 5.5) is the code-review flagship; sonnet is the balanced tier; fable is
-  a premium exception (always-on thinking, no prefill) — explicit-request only.
-  fable's Codex counterpart is gpt-6-astra, likewise explicit-request only.
+  Claude: opus is the code-review flagship; sonnet is the balanced tier; fable is
+  the premium tier — explicit-request only.
+  fable's Codex counterpart is gpt-6.3-astra, likewise explicit-request only.
 -->
 
 Carry the chosen `<claude-model>`, `<codex-model>`, and `<effort>` into Phase 3.
@@ -127,7 +124,7 @@ Focus areas:
 - Violations of explicit project rules in CLAUDE.md or equivalent docs; cite the rule.
 - Code quality only when it causes real risk (duplication that will diverge, missing error handling).
 
-Do not report style preferences that no project rule states. Report only issues you have confirmed with a concrete failure path; drop anything speculative.
+Do not report style preferences that no project rule states. Report every issue for which you can name the triggering input or state and what goes wrong, including ones you could not fully confirm. Mark each finding `confirmed` or `unconfirmed`; a later step cross-checks them.
 
 Severity:
 
@@ -158,7 +155,7 @@ scratchpad directory, then pass Codex a one-line prompt that points at it**, and
 have Codex write its final message to another scratchpad file with `-o`:
 
 ```bash
-codex exec --skip-git-repo-check -m <codex-model> --config model_reasoning_effort="<effort>" --sandbox read-only -C <repo-root> -o <output-file> 'Read <prompt-file> and carry out the code review it describes.'
+codex exec --skip-git-repo-check -m <codex-model> --effort <effort> --sandbox read-only -C <repo-root> -o <output-file> 'Read <prompt-file> and carry out the code review it describes.'
 ```
 
 Run it with the Bash tool's `run_in_background` (reviews outlast the default
@@ -187,7 +184,8 @@ Codex's progress and any errors.
 report from whichever reviewer returns first — the value is in the cross-check, which
 requires both. Once both are in, combine them into a unified report. Deduplicate
 findings that overlap (even if worded differently) and note which reviewer(s)
-detected each one.
+detected each one. Check each `unconfirmed` finding against the code: move it to
+Findings if the failure path holds, otherwise to Disagreements & Rejected.
 
 ### Output Format (PR mode)
 
@@ -294,10 +292,10 @@ session context so Codex can verify its earlier findings are resolved and catch 
 new issues from the fixes.
 
 ```bash
-codex exec --skip-git-repo-check resume --last -o <output-file> 'I have applied fixes for all issues you identified. Please re-review the changed files to verify the fixes are correct and check for any new issues. The fixes were: <brief one-line summary>'
+codex exec --skip-git-repo-check --sandbox read-only resume --last -o <output-file> 'I have applied fixes for all issues you identified. Please re-review the changed files to verify the fixes are correct and check for any new issues. The fixes were: <brief one-line summary>'
 ```
 
-The resume command must not include model/effort/sandbox flags — those are inherited from the original session. The same bare-command rule as Phase 3 applies: keep the summary on one line, or write it to a file and point Codex at it.
+Do not pass model or effort flags: both are inherited from the original session, and passing only `--effort` resets the model to the config default. Pass `--sandbox read-only` before `resume`, because the sandbox mode is not reliably inherited. The same bare-command rule as Phase 3 applies: keep the summary on one line, or write it to a file and point Codex at it.
 
 If the re-review finds new issues, present them and fix if needed (repeat Phase 5-6).
 
