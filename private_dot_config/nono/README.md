@@ -19,6 +19,7 @@ sandbox の中のプロセスには phantom token だけが渡り、本物の ke
 
 | アカウント | 使う profile と route | key の発行元 |
 |---|---|---|
+| `anthropic_api_key` | `pi-local` の `anthropic` | [Anthropic Console](https://console.anthropic.com/settings/keys) |
 | `hai_api_key` | `pi-local` の `hai` | [HelloCloud のコンソール](https://router.hello.ai/console/) |
 
 ### 登録する
@@ -26,6 +27,7 @@ sandbox の中のプロセスには phantom token だけが渡り、本物の ke
 sandbox の外のターミナルで、次を実行してください。
 
 ```sh
+security add-generic-password -s nono -a anthropic_api_key -w
 security add-generic-password -s nono -a hai_api_key -w
 ```
 
@@ -37,34 +39,37 @@ security add-generic-password -s nono -a hai_api_key -w
 key が登録されているかは、次のコマンドで確かめられます。`-w` を付けないので、key は表示されません。
 
 ```sh
+security find-generic-password -s nono -a anthropic_api_key
 security find-generic-password -s nono -a hai_api_key
 ```
 
 nono が key を読めているかは、sandbox の中の環境変数で確かめられます。
 
 ```sh
-nono run --profile pi-local -- env | grep '^HAI_'
+nono run --profile pi-local -- env | grep -E '^(ANTHROPIC|HAI)_'
 ```
 
-HelloCloud の本物の key は `hello_` で始まります。
-`HAI_API_KEY` が `hello_` で始まらない phantom token になっていれば、nono は key を読めています。
-key が無いと、nono は `Credential not found for route 'hai'` と警告します。
+Anthropic の本物の key は `sk-ant-`、HelloCloud の本物の key は `hello_` で始まります。
+`ANTHROPIC_API_KEY` と `HAI_API_KEY` がどちらの prefix でもない phantom token になっていれば、nono は key を読めています。
+key が無いと、nono は `Credential not found for route 'anthropic'` や `Credential not found for route 'hai'` と警告します。
 
 ### 更新・削除する
 
 key を作り直したときは、`-U` を付けて上書きします。
 
 ```sh
+security add-generic-password -U -s nono -a anthropic_api_key -w
 security add-generic-password -U -s nono -a hai_api_key -w
 ```
 
 使わなくなった key は、次のコマンドで削除します。
 
 ```sh
+security delete-generic-password -s nono -a anthropic_api_key
 security delete-generic-password -s nono -a hai_api_key
 ```
 
 ## 注意
 
-ホストのシェルで、route の `env_var` と同じ名前の環境変数 (例: `HAI_API_KEY`) に本物の key を設定しないでください。
+ホストのシェルで、route の `env_var` と同じ名前の環境変数 (例: `ANTHROPIC_API_KEY`, `HAI_API_KEY`) に本物の key を設定しないでください。
 Keychain に key が無いとき、nono はその環境変数を本物の key のまま sandbox に渡します (nono 0.83.0 で確認)。

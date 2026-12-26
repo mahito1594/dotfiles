@@ -6,7 +6,7 @@
   "meta": {
     "name": "pi-local",
     "version": "1.0.0",
-    "description": "Pi coding agent with mise-managed tools, synthetic.new, HelloCloud and ChatGPT providers",
+    "description": "Pi coding agent with mise-managed tools, synthetic.new, Anthropic, HelloCloud and ChatGPT providers",
     "author": "Mahito TANNO"
   },
   "security": {
@@ -83,6 +83,7 @@
     "allow_http2": false,
     "allow_domain": [
       "pi.dev",
+      "api.anthropic.com",
       "api.synthetic.new",
       "models.dev",
       "challenges.cloudflare.com",
@@ -116,9 +117,17 @@
     "connect_port": [],
     "no_proxy": [],
     "credentials": [
+      "anthropic",
       "hai"
     ],
     "custom_credentials": {
+      "anthropic": {
+        "upstream": "https://api.anthropic.com",
+        "credential_key": "anthropic_api_key",
+        "env_var": "ANTHROPIC_API_KEY",
+        "inject_header": "x-api-key",
+        "credential_format": "{}"
+      },
       "hai": {
         "upstream": "https://api.router.hello.ai",
         "credential_key": "hai_api_key",
