@@ -32,8 +32,9 @@ web fetch). Treat training knowledge as a hypothesis, not a fact.
 Before implementing a change that affects user-visible behavior, write
 acceptance scenarios and show them to the user whenever the request does not
 specify the user-visible outcome for every case you plan to handle. Wait for
-confirmation if any interpretation or scope choice remains open (in plan
-mode, include the scenarios in the plan).
+confirmation when the open choices would lead to materially different results
+or are hard to undo; otherwise proceed and list the assumptions you made when
+reporting completion (in plan mode, include the scenarios in the plan).
 
 - Write each scenario as `Given / When / Then`, where `Then` describes only
   what the user sees or can do — never internal data or store state.
