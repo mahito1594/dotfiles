@@ -118,7 +118,7 @@
     "no_proxy": [],
     "credentials": [
       "anthropic",
-      "hai"
+      "zdr_router"
     ],
     "custom_credentials": {
       "anthropic": {
@@ -128,10 +128,10 @@
         "inject_header": "x-api-key",
         "credential_format": "{}"
       },
-      "hai": {
+      "zdr_router": {
         "upstream": "https://api.router.hello.ai",
-        "credential_key": "hai_api_key",
-        "env_var": "HAI_API_KEY",
+        "credential_key": "zdr_router_api_key",
+        "env_var": "ZDR_ROUTER_API_KEY",
         "inject_header": "Authorization",
         "credential_format": "Bearer {}"
       }
