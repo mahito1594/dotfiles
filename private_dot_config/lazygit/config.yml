@@ -4,5 +4,7 @@ git:
   diffRenderers:
     - command: difft --color=always
       type: extDiff
-  branchLogCmd: git log --graph --color=always --date-order --all --pretty=format:'%h %Cred%d %Cgreen%ad %Cblue%cn %n%Creset%s%n' --date=short
+  branchLogs:
+    - customLogCommand: git log --graph --color=always --date-order --all --pretty=format:'%h %Cred%d %Cgreen%ad %Cblue%cn %n%Creset%s%n' --date=short
+    - {}
   allBranhesLogCmds: git log --graph --color=always --date-order --all --pretty=format:'%h %Cred%d %Cgreen%ad %Cblue%cn %Creset%s' --date=short
