@@ -22,13 +22,6 @@ LICENSE
 !.claude/hooks/rex-context.mjs
 !.claude/hooks/subagent-evidence.mjs
 
-# Opencode settings
-.config/opencode/**
-!.config/opencode/
-!.config/opencode/AGENTS.md
-!.config/opencode/opencode.json
-!.config/opencode/tui.json
-
 # @earendil-works/pi
 .pi/agent/**
 !.pi/agent/
@@ -37,3 +30,6 @@ LICENSE
 !.pi/agent/mcp.json
 !.pi/agent/sandbox.json
 !.pi/agent/keybindings.json
+
+# sops
+.config/sops/age/keys.txt
