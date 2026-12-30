@@ -35,7 +35,7 @@ zizmor = "latest"
 "github:docker/sbx-releases" = "latest"
 mr-boxington = "latest"
 "npm:agent-browser" = "latest"
-"github:zenbu-labs/terminal-browser" = "latest"
+"github:zenbu-labs/terminal-browser" = { version = "latest", postinstall = '"$MISE_TOOL_INSTALL_PATH/bin/terminal-browser" ls >/dev/null 2>&1 || true' }
 nono = "latest"
 "npm:cf" = "latest"
 age = "latest"
